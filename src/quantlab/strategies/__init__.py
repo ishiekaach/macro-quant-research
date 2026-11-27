@@ -1,0 +1,1 @@
+"""Example systematic strategy signals."""
