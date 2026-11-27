@@ -1,7 +1,121 @@
 # Macro & Quantitative Research Lab
 
-A documented Python platform for macroeconomic research, financial market analytics, and quantitative trading experiments. Macro-financial analytics are the primary focus; systematic trading experiments are complementary. The same data infrastructure supports healthcare-unicorn research.
+A Python platform for macroeconomic research, global financial-market analytics, and quantitative trading experiments. Macro-financial research is the primary focus; trading strategies are a learning module. The same data infrastructure can support healthcare-company research.
+
+## Scope
+
+- Retrieve market prices (equity, Treasury ETF, commodity, and dollar proxies) with yfinance.
+- Retrieve macroeconomic series through the FRED observations API.
+- Calculate returns, volatility, correlations, drawdowns, and performance statistics.
+- Explore time-series momentum and a basic two-asset spread signal.
+- Backtest long/flat signals with a one-period execution lag and simple turnover costs.
+- Import healthcare unicorn CSV/XLSX data without fabricating missing revenue or funding values.
+- Run automated tests and GitHub Actions quality checks.
 
 This is an educational research project, not investment advice or a live trading system.
 
-See the project documentation and source modules for setup, data conventions, strategy assumptions, and limitations.
+## Setup
+
+Requires Python 3.11+.
+
+```bash
+git clone https://github.com/ishiekaach/macro-quant-research.git
+cd macro-quant-research
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+```
+
+Market-data example:
+
+```python
+from quantlab.data.market import download_prices
+from quantlab.analytics import calculate_returns, correlation_matrix
+
+prices = download_prices(["SPY", "QQQ", "TLT", "GLD", "UUP"], start="2015-01-01")
+returns = calculate_returns(prices)
+print(correlation_matrix(returns, min_periods=30))
+```
+
+FRED example:
+
+```python
+from quantlab.data.fred import FredClient
+ten_year_yield = FredClient().get_series("DGS10", start="2015-01-01")
+```
+
+Run the starter research script:
+
+```bash
+python scripts/run_market_research.py
+```
+
+Run tests and code-quality checks:
+
+```bash
+pytest
+ruff check .
+```
+
+## Initial market universe
+
+| Symbol | Market exposure | Instrument type |
+|---|---|---|
+| SPY | US large-cap equities | ETF proxy |
+| QQQ | Nasdaq-100 equities | ETF proxy |
+| TLT | Long-duration US Treasuries | ETF proxy |
+| GLD | Gold | ETF proxy |
+| DBC | Broad commodities | ETF proxy |
+| UUP | US dollar | ETF proxy |
+
+These are tradable ETF proxies, not spot FX, Treasury cash securities, or futures indices. Fees, distributions, tracking error, trading hours, and instrument construction affect interpretation.
+
+## Backtest conventions and limitations
+
+The engine shifts signals by one observation, so a signal calculated at close t is first applied to the next period's return. Costs are modeled as basis points per unit of absolute position change. This is a simplified baseline; it excludes market impact, bid-ask spread variation, financing, borrow, taxes, liquidity constraints, and execution slippage.
+
+The included mean-reversion signal is illustrative, not a validated pairs-trading portfolio. It does not estimate a hedge ratio or establish cointegration. A proper pairs strategy needs economic justification, statistical testing, stable hedge estimation, both portfolio legs, and out-of-sample validation.
+
+Macroeconomic observation dates are not release dates. FRED series may be revised and published with lags. Credible historical macro research requires point-in-time vintages and release calendars to avoid look-ahead bias.
+
+## Healthcare research use
+
+Use `quantlab.healthcare.load_unicorn_data` to import your existing unicorn spreadsheet. Missing revenue and funding fields remain missing; no values are estimated or imputed. Preserve source URLs, source names, source dates, valuation dates, and valuation methodology. A unicorn-list join date should not automatically be interpreted as the valuation measurement date.
+
+Example:
+
+```python
+from quantlab.healthcare import load_unicorn_data
+companies = load_unicorn_data("data/raw/healthcare_unicorns.xlsx")
+print(companies[["company", "valuation_usd_bn", "date_joined", "revenue_usd"]].head())
+```
+
+Suggested extra columns: `source_url`, `source_name`, `source_date`, `valuation_date`, `valuation_type`, `founding_year`, `business_model`, and `healthcare_subsector`.
+
+## Structure
+
+```text
+src/quantlab/
+  analytics.py
+  healthcare.py
+  data/market.py
+  data/fred.py
+  strategies/momentum.py
+  strategies/mean_reversion.py
+  backtesting/engine.py
+  backtesting/performance.py
+  visualization.py
+tests/
+scripts/
+docs/
+configs/
+```
+
+## Research integrity
+
+- Record data sources and retrieval dates.
+- Keep missing values missing unless a documented method justifies treatment.
+- Avoid look-ahead, survivorship, and parameter-selection bias.
+- Do not interpret correlation as causation.
+- Historical backtest performance is not evidence of future performance.
