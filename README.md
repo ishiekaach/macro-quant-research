@@ -7,6 +7,7 @@ A Python platform for macroeconomic research, global financial-market analytics,
 - Retrieve market prices (equity, Treasury ETF, commodity, and dollar proxies) with yfinance.
 - Retrieve macroeconomic series through the FRED observations API.
 - Calculate returns, volatility, correlations, drawdowns, and performance statistics.
+- Estimate multi-factor OLS sensitivities, regression fit, residual volatility, and rolling market beta.
 - Explore time-series momentum and a basic two-asset spread signal.
 - Backtest long/flat signals with a one-period execution lag and simple turnover costs.
 - Import healthcare unicorn CSV/XLSX data without fabricating missing revenue or funding values.
@@ -36,6 +37,13 @@ from quantlab.analytics import calculate_returns, correlation_matrix
 prices = download_prices(["SPY", "QQQ", "TLT", "GLD", "UUP"], start="2015-01-01")
 returns = calculate_returns(prices)
 print(correlation_matrix(returns, min_periods=30))
+
+from quantlab.factor_model import fit_factor_model, rolling_beta
+
+# Estimate QQQ's sensitivity to SPY returns using aligned daily observations.
+model = fit_factor_model(returns["QQQ"], returns[["SPY"]])
+print(model.coefficients, model.r_squared)
+print(rolling_beta(returns["QQQ"], returns["SPY"], window=126).tail())
 ```
 
 FRED example:
@@ -75,7 +83,7 @@ These are tradable ETF proxies, not spot FX, Treasury cash securities, or future
 
 The engine shifts signals by one observation, so a signal calculated at close t is first applied to the next period's return. Costs are modeled as basis points per unit of absolute position change. This is a simplified baseline; it excludes market impact, bid-ask spread variation, financing, borrow, taxes, liquidity constraints, and execution slippage.
 
-The included mean-reversion signal is illustrative, not a validated pairs-trading portfolio. It does not estimate a hedge ratio or establish cointegration. A proper pairs strategy needs economic justification, statistical testing, stable hedge estimation, both portfolio legs, and out-of-sample validation.
+The factor-model utilities estimate historical linear sensitivities, not causal effects or stable future betas. Factor selection, overlapping observations, heteroskedasticity, autocorrelation, and regime changes can materially affect inference. Statistical significance testing and robust standard errors are not yet implemented.\n\nThe included mean-reversion signal is illustrative, not a validated pairs-trading portfolio. It does not estimate a hedge ratio or establish cointegration. A proper pairs strategy needs economic justification, statistical testing, stable hedge estimation, both portfolio legs, and out-of-sample validation.
 
 Macroeconomic observation dates are not release dates. FRED series may be revised and published with lags. Credible historical macro research requires point-in-time vintages and release calendars to avoid look-ahead bias.
 
