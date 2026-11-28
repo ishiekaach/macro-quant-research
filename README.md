@@ -127,3 +127,30 @@ configs/
 - Avoid look-ahead, survivorship, and parameter-selection bias.
 - Do not interpret correlation as causation.
 - Historical backtest performance is not evidence of future performance.
+
+
+## Event-study research
+
+`quantlab.event_study.market_model_event_study` estimates a market-model relationship using a pre-event estimation window, then calculates expected returns, abnormal returns, and cumulative abnormal returns over a specified event window. It is designed for studying market reactions around verified macroeconomic announcements, central-bank decisions, and company events.
+
+Event dates must exactly match trading dates in the aligned return index. Use a verified event calendar and ensure the estimation window ends before the event window. The method is descriptive, not causal: overlapping announcements, confounding news, event-date selection, and model misspecification can affect results. The starter function does not yet correct for multiple testing or produce formal significance tests.
+
+Example:
+
+```python
+from quantlab.analytics import calculate_returns
+from quantlab.data.market import download_prices
+from quantlab.event_study import market_model_event_study
+
+prices = download_prices(["SPY", "QQQ"], start="2015-01-01")
+returns = calculate_returns(prices)
+
+# Replace with a verified announcement date present in the trading index.
+results = market_model_event_study(
+    returns["QQQ"],
+    returns["SPY"],
+    event_dates=["2024-03-20"],
+    event_window=(-5, 5),
+)
+print(results[["relative_day", "abnormal_return", "cumulative_abnormal_return"]])
+```
