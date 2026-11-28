@@ -111,3 +111,30 @@ def performance_by_regime(
             }
         )
     return pd.DataFrame(summaries).set_index("regime")
+
+
+def regime_transition_matrix(
+    regimes: pd.Series,
+    *,
+    normalize: bool = True,
+) -> pd.DataFrame:
+    """Calculate one-step regime transitions between adjacent observations.
+
+    Missing labels are excluded, and a transition is counted only when both
+    consecutive observations have valid labels. With normalize=True, rows
+    are converted to conditional transition probabilities.
+    """
+    labels = regimes.dropna().astype(str)
+    if labels.empty:
+        raise ValueError("Cannot calculate transitions without regime labels.")
+
+    previous = regimes.shift(1)
+    pairs = pd.DataFrame({"from": previous, "to": regimes}).dropna()
+    states = sorted(labels.unique())
+    counts = pd.crosstab(pairs["from"], pairs["to"]).reindex(
+        index=states, columns=states, fill_value=0
+    )
+    if normalize:
+        row_totals = counts.sum(axis=1).replace(0, float("nan"))
+        return counts.div(row_totals, axis=0)
+    return counts
