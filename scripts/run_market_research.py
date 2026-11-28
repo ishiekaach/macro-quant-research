@@ -6,7 +6,11 @@ from quantlab.analytics import calculate_returns, correlation_matrix
 from quantlab.backtesting.engine import run_backtest
 from quantlab.backtesting.performance import performance_summary
 from quantlab.data.market import download_prices
-from quantlab.regimes import classify_market_regimes, performance_by_regime
+from quantlab.regimes import (
+    classify_market_regimes,
+    performance_by_regime,
+    regime_transition_matrix,
+)
 from quantlab.strategies.momentum import momentum_signal
 from quantlab.visualization import plot_correlation_matrix, plot_equity_curve
 
@@ -42,11 +46,15 @@ def main():
         regimes["regime"].shift(1),
     )
     regime_summary.to_csv(output / "spy_momentum_by_regime.csv")
+    transition_matrix = regime_transition_matrix(regimes["regime"])
+    transition_matrix.to_csv(output / "spy_regime_transition_probabilities.csv")
 
     print("Overall momentum performance:")
     print(summary)
     print("\nMomentum performance by market regime:")
     print(regime_summary)
+    print("\\nRegime transition probabilities:")
+    print(transition_matrix)
 
 
 if __name__ == "__main__":
