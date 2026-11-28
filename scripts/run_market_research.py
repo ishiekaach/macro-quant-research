@@ -1,9 +1,12 @@
-"""Run a basic multi-asset correlation and SPY momentum workflow."""
+"""Run multi-asset analytics, momentum backtests, and regime attribution."""
+
 from pathlib import Path
+
 from quantlab.analytics import calculate_returns, correlation_matrix
 from quantlab.backtesting.engine import run_backtest
 from quantlab.backtesting.performance import performance_summary
 from quantlab.data.market import download_prices
+from quantlab.regimes import classify_market_regimes, performance_by_regime
 from quantlab.strategies.momentum import momentum_signal
 from quantlab.visualization import plot_correlation_matrix, plot_equity_curve
 
@@ -15,15 +18,35 @@ def main():
     prices = download_prices(["SPY", "QQQ", "TLT", "GLD", "DBC", "UUP"], "2015-01-01")
     returns = calculate_returns(prices)
     plot_correlation_matrix(correlation_matrix(returns), output / "asset_correlations.png")
+
     signal = momentum_signal(prices["SPY"], lookback=126)
     result = run_backtest(prices["SPY"], signal, transaction_cost_bps=5.0)
     plot_equity_curve(result.equity_curve, output / "spy_momentum_equity.png")
     summary = performance_summary(result.net_returns)
     (output / "spy_momentum_summary.txt").write_text(
-        "\\n".join(f"{key}: {value:.6f}" for key, value in summary.items()),
+        "\n".join(f"{key}: {value:.6f}" for key, value in summary.items()),
         encoding="utf-8",
     )
+
+    regimes = classify_market_regimes(
+        prices["SPY"],
+        returns["SPY"],
+        trend_window=126,
+        volatility_window=21,
+        volatility_quantile=0.5,
+        min_history=126,
+    )
+    regimes.to_csv(output / "spy_market_regimes.csv")
+    regime_summary = performance_by_regime(
+        result.net_returns,
+        regimes["regime"].shift(1),
+    )
+    regime_summary.to_csv(output / "spy_momentum_by_regime.csv")
+
+    print("Overall momentum performance:")
     print(summary)
+    print("\nMomentum performance by market regime:")
+    print(regime_summary)
 
 
 if __name__ == "__main__":
