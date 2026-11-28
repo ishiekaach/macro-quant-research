@@ -47,4 +47,5 @@ def test_event_study_requires_pre_event_history():
             estimation_window=10,
             estimation_gap=5,
             event_window=(-1, 1),
+            min_estimation_observations=2,
         )
