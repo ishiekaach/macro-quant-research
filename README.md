@@ -8,7 +8,8 @@ A Python platform for macroeconomic research, global financial-market analytics,
 - Retrieve macroeconomic series through the FRED observations API.
 - Calculate returns, volatility, correlations, drawdowns, and performance statistics.
 - Estimate multi-factor OLS sensitivities, regression fit, residual volatility, and rolling market beta.
-- Explore time-series momentum and a basic two-asset spread signal.
+- Explore time-series momentum, illustrative mean reversion, and transparent trend/volatility market regimes.
+- Compare strategy returns, volatility, Sharpe ratio, drawdowns, and win rates across regimes.
 - Backtest long/flat signals with a one-period execution lag and simple turnover costs.
 - Import healthcare unicorn CSV/XLSX data without fabricating missing revenue or funding values.
 - Run automated tests and GitHub Actions quality checks.
@@ -57,6 +58,9 @@ Run the starter research script:
 
 ```bash
 python scripts/run_market_research.py
+```
+
+The script also writes `spy_market_regimes.csv` and `spy_momentum_by_regime.csv` under `reports/generated/`. Regime labels use a trailing price trend and a volatility threshold calculated only from prior observations. Strategy returns are grouped using the previous close's regime label.
 ```
 
 Run tests and code-quality checks:
