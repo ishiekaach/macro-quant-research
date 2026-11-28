@@ -17,3 +17,12 @@ Observation periods differ from publication dates. FRED series may be revised. P
 
 ## Private-company data
 Private valuations are sparse and irregular. A unicorn-list inclusion date is not necessarily the date of the reported valuation. Preserve source links, source dates, valuation dates, currencies, and methodology. Never infer missing revenue or funding.
+
+
+## Market regimes
+
+The baseline regime classifier combines two transparent dimensions. Trend is positive when price is above its trailing moving average; otherwise it is negative. Realized volatility is annualized from a trailing window and classified as high or low relative to a historical quantile. The quantile threshold uses only prior realized-volatility observations, with an expanding history, to avoid full-sample look-ahead.
+
+The four resulting labels are positive/high-volatility, positive/low-volatility, negative/high-volatility, and negative/low-volatility. These are descriptive market states, not formal business-cycle labels. They should not be called economic expansions or recessions without separate macroeconomic evidence.
+
+The classifier produces a state at each close. For strategy attribution, use the previous close's regime label for the next period's strategy return. This avoids assigning a return using information that only became available at that same period's close. Regime-specific performance can be unstable when sample sizes are small; report observation counts and avoid drawing strong conclusions from a small number of observations. The initial implementation is rule-based, not a hidden Markov model or machine-learning regime-switching model.
