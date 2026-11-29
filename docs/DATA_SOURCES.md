@@ -30,6 +30,10 @@ Private healthcare companies that do not file with the SEC will usually have no 
 
 Set SEC_USER_AGENT to an identifying application name and contact email in .env. Follow SEC fair-access guidance and avoid high request rates.
 
+## Contemporaneous macro/market analysis
+
+The monthly macro-market script combines month-end ETF returns with macro observations assigned to their calendar observation month and estimates OLS relationships. This is strictly descriptive. The observation month is not the release month, so same-month relationships must not be interpreted as information available to a trader at month-end. See the methodology guide before interpreting the regression outputs.
+
 ## Healthcare unicorn list
 
 The healthcare unicorn source file should be stored locally under data/raw/, which is git-ignored. Add a verified mapping at data/reference/sec_cik_mapping.csv with columns company,cik. Never commit private datasets or API keys.
