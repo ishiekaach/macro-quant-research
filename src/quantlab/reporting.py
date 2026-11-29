@@ -48,6 +48,8 @@ def build_report(output_dir: Path) -> Path:
 
     summaries = [
         ("SPY time-series momentum", "spy_momentum_summary.txt"),
+        ("SPY buy-and-hold benchmark", "spy_buy_hold_summary.txt"),
+        ("Equal-weight cross-asset benchmark", "equal_weight_portfolio_summary.txt"),
         ("Cross-asset momentum portfolio", "cross_asset_momentum_summary.txt"),
     ]
     for heading, filename in summaries:
@@ -67,6 +69,8 @@ def build_report(output_dir: Path) -> Path:
         ("Regime transition probabilities", "spy_regime_transition_probabilities.csv"),
         ("Latest macro feature observations", "macro_features_native_frequency.csv"),
         ("Healthcare SEC annual facts", "healthcare_sec_annual_facts.csv"),
+        ("SPY momentum chronological holdout", "spy_momentum_holdout.csv"),
+        ("Cross-asset momentum chronological holdout", "cross_asset_momentum_holdout.csv"),
     ]
     for heading, filename in tables:
         sections.extend([f"## {heading}", ""])
