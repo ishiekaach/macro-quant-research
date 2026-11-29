@@ -17,6 +17,9 @@ from quantlab.regimes import (
 from quantlab.backtesting.portfolio import run_portfolio_backtest
 from quantlab.strategies.cross_asset_momentum import cross_asset_momentum_weights
 from quantlab.strategies.momentum import momentum_signal
+from quantlab.strategies.volatility_targeted_momentum import (
+    volatility_targeted_momentum_weights,
+)
 from quantlab.visualization import (
     plot_correlation_matrix,
     plot_equity_curve,
@@ -108,6 +111,39 @@ def main():
     )
     (output / "equal_weight_portfolio_summary.txt").write_text(
         "\n".join(f"{key}: {value:.6f}" for key, value in equal_weight_summary.items()),
+        encoding="utf-8",
+    )
+    risk_targeted_weights = volatility_targeted_momentum_weights(
+        prices,
+        lookback=126,
+        volatility_window=63,
+        target_annual_volatility=0.10,
+        max_gross_exposure=1.5,
+    )
+    risk_targeted_result = run_portfolio_backtest(
+        prices,
+        risk_targeted_weights,
+        transaction_cost_bps=5.0,
+        max_gross_exposure=1.5,
+    )
+    risk_targeted_weights.to_csv(
+        output / "volatility_targeted_momentum_weights.csv"
+    )
+    risk_targeted_result.net_returns.to_csv(
+        output / "volatility_targeted_momentum_returns.csv"
+    )
+    plot_equity_curve(
+        risk_targeted_result.equity_curve,
+        output / "volatility_targeted_momentum_equity.png",
+    )
+    risk_targeted_summary = performance_summary(risk_targeted_result.net_returns)
+    chronological_performance(risk_targeted_result.net_returns).to_csv(
+        output / "volatility_targeted_momentum_holdout.csv"
+    )
+    (output / "volatility_targeted_momentum_summary.txt").write_text(
+        "\n".join(
+            f"{key}: {value:.6f}" for key, value in risk_targeted_summary.items()
+        ),
         encoding="utf-8",
     )
     portfolio_weights = cross_asset_momentum_weights(
