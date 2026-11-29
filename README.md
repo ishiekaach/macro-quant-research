@@ -53,6 +53,14 @@ Individual commands:
 
 Outputs are written to reports/generated/. The macro script preserves native frequencies and observation dates; it does not create a release-date-safe daily trading panel.
 
+### Run research in GitHub Actions
+
+The repository includes a remote research workflow at **Actions → live-research → Run workflow**. The default run downloads the ETF proxy universe, runs the strategy/backtest analyses, builds the Markdown report, and uploads all generated outputs as a 30-day artifact. This run does not require a FRED key.
+
+To include macro research, add a repository Actions secret named `FRED_API_KEY`, then select `include_macro` when starting the workflow. An optional `as_of_date` requests a FRED/ALFRED historical vintage. Do not place API keys in workflow inputs or commit them to the repository.
+
+The remote run uses live provider data, so it can fail if a data provider is unavailable or changes its response. A successful workflow confirms that the pipeline executed; it does not by itself validate the economic interpretation or robustness of the findings.
+
 ### Healthcare company enrichment
 
 Keep the healthcare unicorn source file locally under data/raw/. Create data/reference/sec_cik_mapping.csv from the template with manually verified company,cik pairs. Then run:
