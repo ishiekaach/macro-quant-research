@@ -37,7 +37,7 @@ def fit_pca(
         raise ValueError("PCA requires at least two return series.")
     if min_observations < 2:
         raise ValueError("min_observations must be at least 2.")
-    components = n_components or returns.shape[1]
+    components = returns.shape[1] if n_components is None else n_components
     if components < 1 or components > returns.shape[1]:
         raise ValueError("n_components must be between 1 and the number of assets.")
 
