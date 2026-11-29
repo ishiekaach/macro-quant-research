@@ -18,7 +18,7 @@ The FRED API provides observation values and observation dates. The project uses
 | trade_weighted_usd | DTWEXBGS | Broad trade-weighted US dollar index |
 | vix | VIXCLS | CBOE VIX close |
 
-A FRED observation date is not necessarily the date on which the value became public. CPI and unemployment are monthly, while yields and VIX are daily. The code retains native observation dates and does not forward-fill a mixed-frequency panel. Any historical strategy using macro data must join on actual release timestamps and, where revisions matter, point-in-time ALFRED vintages. The derived ex-post real policy-rate proxy is not a market-implied real yield.
+A FRED observation date is not necessarily the date on which the value became public. CPI and unemployment are monthly, while yields and VIX are daily. The code retains native observation dates and does not forward-fill a mixed-frequency panel. The macro runner accepts --as-of-date YYYY-MM-DD to request the vintage visible to FRED/ALFRED for that real-time date. This helps control revisions, but a vintage date is not an intraday release timestamp. Any historical daily strategy using macro data still needs verified release calendars and a conservative availability lag. The derived ex-post real policy-rate proxy is not a market-implied real yield.
 
 Create a FRED API key and set FRED_API_KEY in .env.
 
