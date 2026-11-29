@@ -47,9 +47,16 @@ def run_portfolio_backtest(
     weights = target_weights.loc[common].astype(float)
     combined = pd.concat(
         [data_prices.add_prefix("price_"), weights.add_prefix("weight_")], axis=1
-    ).dropna()
-    if combined.empty:
+    )
+    complete = combined.notna().all(axis=1)
+    if not complete.any():
         raise ValueError("Prices and weights have no complete overlapping observations.")
+    first_complete = complete[complete].index[0]
+    combined = combined.loc[first_complete:]
+    if combined.isna().any().any():
+        raise ValueError(
+            "Missing values after the first complete observation; align or clean the input data."
+        )
 
     price_frame = combined[[f"price_{asset}" for asset in target_weights.columns]]
     price_frame.columns = target_weights.columns
