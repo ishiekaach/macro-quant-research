@@ -23,12 +23,14 @@ def download_macro_series(
     start: str,
     end: str | None = None,
     series_map: dict[str, str] | None = None,
+    as_of_date: str | None = None,
 ) -> pd.DataFrame:
     """Download selected FRED series and retain their native observation dates.
 
     This function deliberately does not forward-fill mixed-frequency series.
-    Observation dates are not release timestamps; users must apply release
-    calendars and vintage-aware data before treating values as tradable inputs.
+    Observation dates are not release timestamps. When as_of_date is supplied,
+    FRED/ALFRED returns the vintage visible for that real-time date; it does not
+    establish the intraday release time.
     """
     selected = series_map or DEFAULT_FRED_SERIES
     if not selected:
@@ -37,7 +39,13 @@ def download_macro_series(
         raise ValueError("Duplicate FRED series IDs are not allowed in one panel.")
 
     columns = {
-        alias: client.get_series(series_id, start=start, end=end)
+        alias: client.get_series(
+            series_id,
+            start=start,
+            end=end,
+            realtime_start=as_of_date,
+            realtime_end=as_of_date,
+        )
         for alias, series_id in selected.items()
     }
     return pd.concat(columns, axis=1).sort_index()
