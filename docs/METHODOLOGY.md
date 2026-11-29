@@ -40,3 +40,8 @@ The portfolio backtester permits an incomplete initial history (for example, an 
 The evaluation helper partitions an already generated return series into an earlier in-sample segment and a later out-of-sample segment without shuffling. It does not train or optimize strategy parameters. Use the later period only after selecting strategy rules using the earlier period, and avoid repeated parameter changes based on holdout results. The starter split is a diagnostic holdout, not a full nested walk-forward optimization procedure.
 
 The market runner compares SPY momentum with SPY buy-and-hold and compares cross-asset momentum with an equal-weight portfolio. Baselines are essential: a strategy should not be presented as successful merely because it made money if a simpler benchmark did better for comparable risk.
+
+
+## Contemporaneous macro/market panel
+
+The monthly macro-market panel aligns ETF month-end returns with macro observations assigned to the same calendar month. It is useful for descriptive correlation and OLS sensitivity analysis, but it is not a predictive design: CPI, unemployment, and policy-rate observations are often published after their observation period. Same-month alignment therefore contains information-timing look-ahead if interpreted as a tradable signal. Use release-date-aware lags and point-in-time vintages before any predictive or strategy use. OLS coefficients describe conditional linear associations and are not causal effects.
