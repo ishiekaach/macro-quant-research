@@ -25,7 +25,7 @@ The baseline regime classifier combines two transparent dimensions. Trend is pos
 
 The four resulting labels are positive/high-volatility, positive/low-volatility, negative/high-volatility, and negative/low-volatility. These are descriptive market states, not formal business-cycle labels. They should not be called economic expansions or recessions without separate macroeconomic evidence.
 
-The classifier produces a state at each close. For strategy attribution, use the previous close's regime label for the next period's strategy return. This avoids assigning a return using information that only became available at that same period's close. Regime-specific performance can be unstable when sample sizes are small; report observation counts and avoid drawing strong conclusions from a small number of observations. The initial implementation is rule-based, not a hidden Markov model or machine-learning regime-switching model.
+The classifier produces a state at each close. For strategy attribution, use the previous close's regime label for the next period's strategy return. This avoids assigning a return using information that only became available at that same period's close. Regime-specific performance can be unstable when sample sizes are small; report observation counts and avoid drawing strong conclusions from a small number of observations. The reported worst portfolio drawdown during a regime is measured from the full portfolio equity curve, not from a synthetic curve made by concatenating non-adjacent returns from that regime. The initial implementation is rule-based, not a hidden Markov model or machine-learning regime-switching model.
 
 
 ## Cross-asset portfolio backtesting
