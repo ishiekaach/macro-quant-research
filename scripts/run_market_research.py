@@ -103,7 +103,7 @@ def main():
     equal_weights = prices.copy()
     equal_weights.loc[:, :] = 1.0 / len(prices.columns)
     equal_weight_result = run_portfolio_backtest(
-        prices, equal_weights, transaction_cost_bps=0.0
+        prices, equal_weights, transaction_cost_bps=5.0
     )
     equal_weight_summary = performance_summary(equal_weight_result.net_returns)
     chronological_performance(equal_weight_result.net_returns).to_csv(
