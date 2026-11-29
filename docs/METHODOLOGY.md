@@ -55,3 +55,8 @@ PCA is applied to complete monthly ETF return observations. The default standard
 ## Volatility-targeted momentum
 
 The volatility-targeted strategy first selects assets with positive trailing momentum, assigns inverse-volatility weights using a trailing covariance window, and scales the portfolio toward a target annualized volatility subject to a maximum gross-exposure cap. The signal and covariance use data through the current close; the backtester applies weights from the next observation. This is a simple risk-control overlay, not a guarantee of realized volatility: covariance estimates change, gaps and jumps occur, and transaction costs and liquidity can differ materially from the model.
+
+
+## Factor regression inference
+
+OLS factor regressions report Newey-West heteroskedasticity/autocorrelation-consistent standard errors and t-statistics. The Bartlett-kernel covariance estimator uses a configurable lag length, with an automatic rule when none is supplied. Inference is sensitive to lag choice, sample size, residual dependence, and model specification; it does not establish causality. Event-study significance tests and multiple-testing corrections remain unimplemented.
