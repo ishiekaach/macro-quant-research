@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 
 class FredClient:
-    """Retrieve FRED observations. Set FRED_API_KEY in the environment if needed."""
+    """Retrieve FRED observations. A FRED API key is required."""
     base_url = "https://api.stlouisfed.org/fred/series/observations"
 
     def __init__(self, api_key=None, session=None, timeout: float = 20.0):
@@ -20,6 +20,8 @@ class FredClient:
         """Return a series indexed by observation date; FRED missing markers stay NaN."""
         if not series_id.strip():
             raise ValueError("series_id must be non-empty.")
+        if not self.api_key:
+            raise ValueError("Set FRED_API_KEY in the environment or .env file.")
         params = {"series_id": series_id, "file_type": "json",
                   "observation_start": start or "1776-07-04"}
         if end:
