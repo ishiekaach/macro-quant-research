@@ -4,6 +4,7 @@ import os
 
 import pandas as pd
 import requests
+from dotenv import load_dotenv
 
 
 ANNUAL_FORMS = {"10-K", "20-F", "40-F"}
@@ -26,6 +27,7 @@ class SecCompanyFactsClient:
     base_url = "https://data.sec.gov/api/xbrl/companyfacts"
 
     def __init__(self, user_agent: str | None = None, session=None, timeout: float = 20.0):
+        load_dotenv()
         self.user_agent = user_agent or os.getenv("SEC_USER_AGENT")
         if not self.user_agent or "@" not in self.user_agent:
             raise ValueError(
