@@ -9,7 +9,12 @@ from quantlab.data.market import download_prices
 from quantlab.factor_model import fit_factor_model
 from quantlab.macro import download_macro_series
 from quantlab.macro_market import build_monthly_macro_market_panel
-from quantlab.visualization import plot_correlation_matrix, plot_factor_coefficients
+from quantlab.pca import fit_pca
+from quantlab.visualization import (
+    plot_correlation_matrix,
+    plot_factor_coefficients,
+    plot_pca_variance,
+)
 
 
 def main() -> None:
@@ -26,6 +31,14 @@ def main() -> None:
     correlations.to_csv(output / "monthly_macro_asset_correlations.csv")
     plot_correlation_matrix(
         correlations, output / "monthly_macro_asset_correlations.png"
+    )
+
+    pca = fit_pca(panel[tickers], n_components=len(tickers), min_observations=24)
+    pca.loadings.to_csv(output / "asset_pca_loadings.csv")
+    pca.explained_variance_ratio.to_csv(output / "asset_pca_explained_variance.csv")
+    pca.scores.to_csv(output / "asset_pca_scores.csv")
+    plot_pca_variance(
+        pca.explained_variance_ratio, output / "asset_pca_scree.png"
     )
 
     factor_columns = [column for column in panel.columns if column not in tickers]
