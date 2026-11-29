@@ -1,78 +1,57 @@
 # Macro & Quantitative Research Lab
 
-A Python platform for macroeconomic research, global financial-market analytics, and quantitative trading experiments. Macro-financial research is the primary focus; trading strategies are a learning module. The same data infrastructure can support healthcare-company research.
+A reproducible Python research platform for macro-financial analysis and systematic trading experiments, developed as a portfolio project for macro-quantitative research roles.
 
-## Scope
+The primary workstream is global markets and macro research. A secondary module supports healthcare-company financial research using verified public disclosures where available.
 
-- Retrieve market prices (equity, Treasury ETF, commodity, and dollar proxies) with yfinance.
-- Retrieve macroeconomic series through the FRED observations API.
-- Calculate returns, volatility, correlations, drawdowns, and performance statistics.
-- Estimate multi-factor OLS sensitivities, regression fit, residual volatility, and rolling market beta.
-- Explore time-series momentum, illustrative mean reversion, and transparent trend/volatility market regimes.
-- Compare strategy returns, volatility, Sharpe ratio, drawdowns, and win rates across regimes; estimate regime transition probabilities.
-- Backtest long/flat signals with a one-period execution lag and simple turnover costs.
-- Import healthcare unicorn CSV/XLSX data without fabricating missing revenue or funding values.
+**This is an educational research platform, not investment advice or a live trading system.**
+
+## Capabilities
+
+- Download adjusted ETF price histories for a cross-asset proxy universe.
+- Retrieve FRED macroeconomic observations while preserving native observation dates.
+- Calculate returns, rolling volatility, correlations, drawdowns, and performance statistics.
+- Estimate OLS factor sensitivities, rolling beta, and market-model event studies.
+- Classify trend/volatility market regimes and estimate regime transition probabilities.
+- Backtest single-asset signals and multi-asset target weights with an execution lag and turnover costs.
+- Compare strategy performance across market regimes.
+- Build macro features: 10y-2y yield spread, CPI inflation, unemployment changes, dollar returns, and VIX changes.
+- Import healthcare unicorn data and enrich verified SEC registrants with reported annual financial facts.
 - Run automated tests and GitHub Actions quality checks.
-
-This is an educational research project, not investment advice or a live trading system.
 
 ## Setup
 
 Requires Python 3.11+.
 
-```bash
-git clone https://github.com/ishiekaach/macro-quant-research.git
-cd macro-quant-research
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-```
+1. Clone the repository: https://github.com/ishiekaach/macro-quant-research
+2. Create and activate a Python virtual environment.
+3. Install development dependencies with: pip install -e ".[dev]"
+4. Copy .env.example to .env.
+5. Add a FRED API key and an identifying SEC user-agent with contact email to .env:
 
-Market-data example:
+   FRED_API_KEY=your_fred_api_key  
+   SEC_USER_AGENT=MacroQuantResearch/0.1 (your-email@example.com)
 
-```python
-from quantlab.data.market import download_prices
-from quantlab.analytics import calculate_returns, correlation_matrix
+The project loads these values from .env when the relevant data clients are initialized. Do not commit .env.
 
-prices = download_prices(["SPY", "QQQ", "TLT", "GLD", "UUP"], start="2015-01-01")
-returns = calculate_returns(prices)
-print(correlation_matrix(returns, min_periods=30))
+## Run the research pipelines
 
-from quantlab.factor_model import fit_factor_model, rolling_beta
+- Market and strategy research: python scripts/run_market_research.py
+- FRED macro data and feature construction: python scripts/run_macro_research.py
 
-# Estimate QQQ's sensitivity to SPY returns using aligned daily observations.
-model = fit_factor_model(returns["QQQ"], returns[["SPY"]])
-print(model.coefficients, model.r_squared)
-print(rolling_beta(returns["QQQ"], returns["SPY"], window=126).tail())
-```
+Outputs are written to reports/generated/. The macro script preserves native frequencies and observation dates; it does not create a release-date-safe daily trading panel.
 
-FRED example:
+### Healthcare company enrichment
 
-```python
-from quantlab.data.fred import FredClient
-ten_year_yield = FredClient().get_series("DGS10", start="2015-01-01")
-```
+Keep the healthcare unicorn source file locally under data/raw/. Create data/reference/sec_cik_mapping.csv from the template with manually verified company,cik pairs. Then run:
 
-Run the starter research script:
+python scripts/enrich_healthcare_sec.py --input data/raw/healthcare_unicorns.xlsx
 
-```bash
-python scripts/run_market_research.py
-```
-
-The script also writes `spy_market_regimes.csv`, `spy_momentum_by_regime.csv`, and `spy_regime_transition_probabilities.csv` under `reports/generated/`. The transition matrix estimates how frequently each market state is followed by another state. Regime labels use a trailing price trend and a volatility threshold calculated only from prior observations. Strategy returns are grouped using the previous close's regime label.
-```
-
-Run tests and code-quality checks:
-
-```bash
-pytest
-ruff check .
-```
+The script outputs long-format annual metrics with the XBRL tag, unit, period end, filing date, form, CIK, and SEC source URL. Companies without verified CIK mappings or public filings are skipped. Missing private-company financial information is not estimated.
 
 ## Initial market universe
 
-| Symbol | Market exposure | Instrument type |
+| Symbol | Exposure | Instrument |
 |---|---|---|
 | SPY | US large-cap equities | ETF proxy |
 | QQQ | Nasdaq-100 equities | ETF proxy |
@@ -81,80 +60,41 @@ ruff check .
 | DBC | Broad commodities | ETF proxy |
 | UUP | US dollar | ETF proxy |
 
-These are tradable ETF proxies, not spot FX, Treasury cash securities, or futures indices. Fees, distributions, tracking error, trading hours, and instrument construction affect interpretation.
+These are tradable ETF proxies, not spot FX, cash Treasury securities, or futures indices. Fees, distributions, tracking error, market hours, and instrument construction affect interpretation.
 
-## Backtest conventions and limitations
+## Quantitative methods
 
-The engine shifts signals by one observation, so a signal calculated at close t is first applied to the next period's return. Costs are modeled as basis points per unit of absolute position change. This is a simplified baseline; it excludes market impact, bid-ask spread variation, financing, borrow, taxes, liquidity constraints, and execution slippage.
+| Method | Purpose | Current implementation |
+|---|---|---|
+| Return and risk analytics | Describe performance and risk | Simple/log returns, volatility, drawdown, Sharpe |
+| OLS factor model | Estimate historical sensitivities | OLS coefficients, R-squared, residual volatility |
+| Rolling beta | Track changing market sensitivity | Rolling covariance / variance |
+| Momentum | Test trend-following behavior | Long/flat trailing-return signal |
+| Mean reversion | Explore spread deviations | Illustrative z-score; not a validated pairs trade |
+| Market regimes | Compare trends and volatility states | Trailing trend plus prior-history volatility threshold |
+| Event study | Describe returns around announcements | Market-model abnormal returns and CAR |
+| Cross-asset momentum | Allocate among assets with positive trends | Equal-weight long-only allocation, with cash when no signal |
 
-The factor-model utilities estimate historical linear sensitivities, not causal effects or stable future betas. Factor selection, overlapping observations, heteroskedasticity, autocorrelation, and regime changes can materially affect inference. Statistical significance testing and robust standard errors are not yet implemented.\n\nThe included mean-reversion signal is illustrative, not a validated pairs-trading portfolio. It does not estimate a hedge ratio or establish cointegration. A proper pairs strategy needs economic justification, statistical testing, stable hedge estimation, both portfolio legs, and out-of-sample validation.
+## Backtesting and research integrity
 
-Macroeconomic observation dates are not release dates. FRED series may be revised and published with lags. Credible historical macro research requires point-in-time vintages and release calendars to avoid look-ahead bias.
+Signals are calculated using information available at the close and applied from the next observation. The portfolio engine charges basis-point costs on absolute weight turnover. These are simplified assumptions; market impact, bid-ask spread dynamics, financing, borrow, taxes, liquidity constraints, and execution slippage are not fully modeled.
 
-## Healthcare research use
+Macro observation dates are not release dates. FRED series may be revised, and mixed-frequency observations cannot safely be forward-filled into a historical trading signal without release calendars and point-in-time vintages. The current macro feature pipeline is for exploratory analysis, not point-in-time backtesting.
 
-Use `quantlab.healthcare.load_unicorn_data` to import your existing unicorn spreadsheet. Missing revenue and funding fields remain missing; no values are estimated or imputed. Preserve source URLs, source names, source dates, valuation dates, and valuation methodology. A unicorn-list join date should not automatically be interpreted as the valuation measurement date.
+The market-regime labels are descriptive price/volatility states, not economic expansions or recessions. Event-study results do not establish causality. Factor betas are historical estimates, not stable forecasts. Private-company valuations are sparse, irregular, and not comparable to daily traded market prices.
 
-Example:
+See docs/METHODOLOGY.md, docs/DATA_SOURCES.md, and docs/RESEARCH_PLAN.md.
 
-```python
-from quantlab.healthcare import load_unicorn_data
-companies = load_unicorn_data("data/raw/healthcare_unicorns.xlsx")
-print(companies[["company", "valuation_usd_bn", "date_joined", "revenue_usd"]].head())
-```
+## Development
 
-Suggested extra columns: `source_url`, `source_name`, `source_date`, `valuation_date`, `valuation_type`, `founding_year`, `business_model`, and `healthcare_subsector`.
+- Run tests and coverage: pytest --cov=quantlab --cov-report=term-missing
+- Check lint: ruff check .
+- Check formatting: ruff format --check .
 
-## Structure
+GitHub Actions runs formatting, linting, and tests on pushes and pull requests to main.
 
-```text
-src/quantlab/
-  analytics.py
-  healthcare.py
-  data/market.py
-  data/fred.py
-  strategies/momentum.py
-  strategies/mean_reversion.py
-  backtesting/engine.py
-  backtesting/performance.py
-  visualization.py
-tests/
-scripts/
-docs/
-configs/
-```
+## Repository structure
 
-## Research integrity
+src/quantlab contains analytics, factor models, event studies, macro features, regimes, healthcare ingestion, market/FRED/SEC clients, strategies, backtesting, and visualization.
 
-- Record data sources and retrieval dates.
-- Keep missing values missing unless a documented method justifies treatment.
-- Avoid look-ahead, survivorship, and parameter-selection bias.
-- Do not interpret correlation as causation.
-- Historical backtest performance is not evidence of future performance.
-
-
-## Event-study research
-
-`quantlab.event_study.market_model_event_study` estimates a market-model relationship using a pre-event estimation window, then calculates expected returns, abnormal returns, and cumulative abnormal returns over a specified event window. It is designed for studying market reactions around verified macroeconomic announcements, central-bank decisions, and company events.
-
-Event dates must exactly match trading dates in the aligned return index. Use a verified event calendar and ensure the estimation window ends before the event window. The method is descriptive, not causal: overlapping announcements, confounding news, event-date selection, and model misspecification can affect results. The starter function does not yet correct for multiple testing or produce formal significance tests.
-
-Example:
-
-```python
-from quantlab.analytics import calculate_returns
-from quantlab.data.market import download_prices
-from quantlab.event_study import market_model_event_study
-
-prices = download_prices(["SPY", "QQQ"], start="2015-01-01")
-returns = calculate_returns(prices)
-
-# Replace with a verified announcement date present in the trading index.
-results = market_model_event_study(
-    returns["QQQ"],
-    returns["SPY"],
-    event_dates=["2024-03-20"],
-    event_window=(-5, 5),
-)
-print(results[["relative_day", "abnormal_return", "cumulative_abnormal_return"]])
-```
+scripts contains runnable market, macro, and healthcare enrichment pipelines. tests contains unit tests. docs contains methodology, data-source, and research-plan documentation. configs contains the market universe. data/reference contains mapping templates.
