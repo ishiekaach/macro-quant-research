@@ -17,7 +17,11 @@ from quantlab.regimes import (
 from quantlab.backtesting.portfolio import run_portfolio_backtest
 from quantlab.strategies.cross_asset_momentum import cross_asset_momentum_weights
 from quantlab.strategies.momentum import momentum_signal
-from quantlab.visualization import plot_correlation_matrix, plot_equity_curve
+from quantlab.visualization import (
+    plot_correlation_matrix,
+    plot_equity_curve,
+    plot_regime_timeline,
+)
 
 
 def main():
@@ -73,6 +77,9 @@ def main():
         min_history=126,
     )
     regimes.to_csv(output / "spy_market_regimes.csv")
+    plot_regime_timeline(
+        prices["SPY"], regimes["regime"], output / "spy_market_regime_timeline.png"
+    )
     regime_summary = performance_by_regime(
         result.net_returns,
         regimes["regime"].shift(1),
