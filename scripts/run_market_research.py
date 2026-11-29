@@ -7,6 +7,7 @@ from quantlab.analytics import calculate_returns, correlation_matrix
 from quantlab.backtesting.engine import run_backtest
 from quantlab.backtesting.performance import performance_summary
 from quantlab.data.market import download_prices
+from quantlab.evaluation import chronological_performance
 from quantlab.regimes import (
     classify_market_regimes,
     performance_by_regime,
@@ -32,6 +33,9 @@ def main():
     result = run_backtest(prices["SPY"], signal, transaction_cost_bps=5.0)
     plot_equity_curve(result.equity_curve, output / "spy_momentum_equity.png")
     summary = performance_summary(result.net_returns)
+    chronological_performance(result.net_returns).to_csv(
+        output / "spy_momentum_holdout.csv"
+    )
     (output / "spy_momentum_summary.txt").write_text(
         "\n".join(f"{key}: {value:.6f}" for key, value in summary.items()),
         encoding="utf-8",
@@ -40,6 +44,9 @@ def main():
     benchmark_signal = prices["SPY"].notna().astype(float)
     buy_hold = run_backtest(prices["SPY"], benchmark_signal, transaction_cost_bps=0.0)
     buy_hold_summary = performance_summary(buy_hold.net_returns)
+    chronological_performance(buy_hold.net_returns).to_csv(
+        output / "spy_buy_hold_holdout.csv"
+    )
     (output / "spy_buy_hold_summary.txt").write_text(
         "\n".join(f"{key}: {value:.6f}" for key, value in buy_hold_summary.items()),
         encoding="utf-8",
@@ -71,6 +78,19 @@ def main():
     print("\nRegime transition probabilities:")
     print(transition_matrix)
 
+    equal_weights = prices.copy()
+    equal_weights.loc[:, :] = 1.0 / len(prices.columns)
+    equal_weight_result = run_portfolio_backtest(
+        prices, equal_weights, transaction_cost_bps=0.0
+    )
+    equal_weight_summary = performance_summary(equal_weight_result.net_returns)
+    chronological_performance(equal_weight_result.net_returns).to_csv(
+        output / "equal_weight_portfolio_holdout.csv"
+    )
+    (output / "equal_weight_portfolio_summary.txt").write_text(
+        "\n".join(f"{key}: {value:.6f}" for key, value in equal_weight_summary.items()),
+        encoding="utf-8",
+    )
     portfolio_weights = cross_asset_momentum_weights(
         prices, lookback=126, max_gross_exposure=1.0
     )
@@ -84,6 +104,9 @@ def main():
         output / "cross_asset_momentum_equity.png",
     )
     portfolio_summary = performance_summary(portfolio_result.net_returns)
+    chronological_performance(portfolio_result.net_returns).to_csv(
+        output / "cross_asset_momentum_holdout.csv"
+    )
     (output / "cross_asset_momentum_summary.txt").write_text(
         "\n".join(f"{key}: {value:.6f}" for key, value in portfolio_summary.items()),
         encoding="utf-8",
