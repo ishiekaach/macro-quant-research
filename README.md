@@ -97,7 +97,7 @@ These are tradable ETF proxies, not spot FX, cash Treasury securities, or future
 
 ## Backtesting and research integrity
 
-Signals are calculated using information available at the close and applied from the next observation. The portfolio engine charges basis-point costs on absolute weight turnover. These are simplified assumptions; market impact, bid-ask spread dynamics, financing, borrow, taxes, liquidity constraints, and execution slippage are not fully modeled.
+Signals are calculated using information available at the close and applied from the next observation. Portfolio strategies and the daily-rebalanced equal-weight benchmark charge 5 basis points on absolute weight turnover; the buy-and-hold SPY benchmark has no recurring rebalance costs. These are simplified assumptions; market impact, dynamic bid-ask spreads, financing, borrow, taxes, liquidity constraints, and execution slippage are not fully modeled.
 
 Macro observation dates are not release dates. FRED series may be revised, and mixed-frequency observations cannot safely be forward-filled into a historical trading signal without release calendars and point-in-time vintages. The current macro feature pipeline is for exploratory analysis, not point-in-time backtesting.
 
