@@ -9,6 +9,7 @@ from quantlab.data.market import download_prices
 from quantlab.factor_model import fit_factor_model
 from quantlab.macro import download_macro_series
 from quantlab.macro_market import build_monthly_macro_market_panel
+from quantlab.visualization import plot_correlation_matrix, plot_factor_coefficients
 
 
 def main() -> None:
@@ -45,6 +46,20 @@ def main() -> None:
     pd.DataFrame(summaries).to_csv(
         output / "monthly_macro_factor_regressions.csv", index=False
     )
+    for ticker in tickers:
+        asset_coefficients = pd.Series(
+            {
+                row["factor"]: row["coefficient"]
+                for row in summaries
+                if row["asset"] == ticker
+            }
+        )
+        if not asset_coefficients.empty:
+            plot_factor_coefficients(
+                asset_coefficients,
+                output / f"macro_factor_coefficients_{ticker}.png",
+                title=f"{ticker} monthly macro factor coefficients",
+            )
     print("Saved monthly macro/asset panel and descriptive OLS factor regressions.")
     print("These are contemporaneous associations, not predictive or causal estimates.")
 
