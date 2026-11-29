@@ -26,7 +26,14 @@ def run_backtest(prices: pd.Series, signal: pd.Series,
                      axis=1, join="inner").sort_index()
     if data.empty:
         raise ValueError("Prices and signal have no overlapping observations.")
-    if (data["price"].dropna() <= 0).any():
+    valid_prices = data["price"].notna()
+    if not valid_prices.any():
+        raise ValueError("Price series contains no valid observations.")
+    first_valid = valid_prices[valid_prices].index[0]
+    data = data.loc[first_valid:]
+    if data["price"].isna().any():
+        raise ValueError("Price series contains missing values after its first valid observation.")
+    if (data["price"] <= 0).any():
         raise ValueError("Prices must be strictly positive.")
     asset_returns = data["price"].pct_change(fill_method=None).fillna(0.0)
     positions = data["signal"].shift(1).fillna(0.0).clip(0.0, 1.0)
