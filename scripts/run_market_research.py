@@ -11,6 +11,8 @@ from quantlab.regimes import (
     performance_by_regime,
     regime_transition_matrix,
 )
+from quantlab.backtesting.portfolio import run_portfolio_backtest
+from quantlab.strategies.cross_asset_momentum import cross_asset_momentum_weights
 from quantlab.strategies.momentum import momentum_signal
 from quantlab.visualization import plot_correlation_matrix, plot_equity_curve
 
@@ -55,6 +57,26 @@ def main():
     print(regime_summary)
     print("\\nRegime transition probabilities:")
     print(transition_matrix)
+
+    portfolio_weights = cross_asset_momentum_weights(
+        prices, lookback=126, max_gross_exposure=1.0
+    )
+    portfolio_result = run_portfolio_backtest(
+        prices, portfolio_weights, transaction_cost_bps=5.0
+    )
+    portfolio_weights.to_csv(output / "cross_asset_momentum_target_weights.csv")
+    portfolio_result.net_returns.to_csv(output / "cross_asset_momentum_returns.csv")
+    plot_equity_curve(
+        portfolio_result.equity_curve,
+        output / "cross_asset_momentum_equity.png",
+    )
+    portfolio_summary = performance_summary(portfolio_result.net_returns)
+    (output / "cross_asset_momentum_summary.txt").write_text(
+        "\\n".join(f"{key}: {value:.6f}" for key, value in portfolio_summary.items()),
+        encoding="utf-8",
+    )
+    print("\\nCross-asset momentum performance:")
+    print(portfolio_summary)
 
 
 if __name__ == "__main__":
