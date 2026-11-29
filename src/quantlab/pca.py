@@ -46,7 +46,7 @@ def fit_pca(
         raise ValueError("Insufficient complete observations for PCA.")
     means = clean.mean()
     scales = clean.std(ddof=1)
-    if (scales == 0).any():
+    if np.isclose(scales.to_numpy(), 0.0).any():
         raise ValueError("PCA cannot include constant return series.")
     denominator = scales if standardize else pd.Series(1.0, index=clean.columns)
     transformed = (clean - means) / denominator
