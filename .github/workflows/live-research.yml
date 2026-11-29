@@ -1,0 +1,70 @@
+name: live-research
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_macro:
+        description: "Also download FRED macro data (requires FRED_API_KEY repository secret)"
+        required: false
+        type: boolean
+        default: false
+      as_of_date:
+        description: "Optional FRED/ALFRED vintage date (YYYY-MM-DD)"
+        required: false
+        type: string
+  push:
+    paths:
+      - ".github/workflows/live-research.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run market and strategy research
+        run: python scripts/run_market_research.py
+
+      - name: Run optional FRED macro research
+        if: ${{ inputs.include_macro }}
+        shell: bash
+        run: |
+          if [ -z "$FRED_API_KEY" ]; then
+            echo "include_macro was selected, but the FRED_API_KEY repository secret is not configured."
+            exit 1
+          fi
+          if [ -n "${{ inputs.as_of_date }}" ]; then
+            python scripts/run_macro_research.py --as-of-date "${{ inputs.as_of_date }}"
+          else
+            python scripts/run_macro_research.py
+          fi
+          python scripts/run_macro_market_analysis.py
+
+      - name: Build consolidated research report
+        run: python scripts/build_research_report.py
+
+      - name: Upload research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: macro-quant-research-${{ github.run_number }}
+          path: reports/generated/
+          if-no-files-found: error
+          retention-days: 30
