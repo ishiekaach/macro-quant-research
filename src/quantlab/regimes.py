@@ -76,7 +76,7 @@ def performance_by_regime(
     Pass regime_results['regime'].shift(1) so each return is attributed using
     information available before that return was earned.
     """
-    from quantlab.analytics import annualized_return, max_drawdown, sharpe_ratio
+    from quantlab.analytics import annualized_return, sharpe_ratio
 
     if periods_per_year <= 0:
         raise ValueError("periods_per_year must be positive.")
@@ -91,6 +91,8 @@ def performance_by_regime(
     if data.empty:
         raise ValueError("No overlapping strategy returns and regime labels.")
 
+    wealth = (1.0 + data["strategy_return"]).cumprod()
+    portfolio_drawdown = wealth / wealth.cummax() - 1.0
     summaries = []
     for regime, group in data.groupby("regime", sort=True):
         values = group["strategy_return"]
@@ -106,7 +108,9 @@ def performance_by_regime(
                     else float("nan")
                 ),
                 "sharpe_ratio": sharpe_ratio(values, periods_per_year=periods_per_year),
-                "max_drawdown": max_drawdown(values),
+                "worst_portfolio_drawdown_during_regime": float(
+                    portfolio_drawdown.loc[group.index].min()
+                ),
                 "win_rate": float((values > 0).mean()),
             }
         )
