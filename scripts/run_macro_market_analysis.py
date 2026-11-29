@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pandas as pd
+
 from quantlab.data.fred import FredClient
 from quantlab.data.market import download_prices
 from quantlab.factor_model import fit_factor_model
@@ -40,8 +42,6 @@ def main() -> None:
                     "residual_volatility": model.residual_volatility,
                 }
             )
-    import pandas as pd
-
     pd.DataFrame(summaries).to_csv(
         output / "monthly_macro_factor_regressions.csv", index=False
     )
