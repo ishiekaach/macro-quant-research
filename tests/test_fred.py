@@ -19,6 +19,6 @@ class FakeSession:
 
 
 def test_fred_missing_values_become_nan():
-    series = FredClient(session=FakeSession()).get_series("DGS10")
+    series = FredClient(api_key="test", session=FakeSession()).get_series("DGS10")
     assert series.loc[pd.Timestamp("2024-01-01")] == 4.2
     assert pd.isna(series.loc[pd.Timestamp("2024-02-01")])
