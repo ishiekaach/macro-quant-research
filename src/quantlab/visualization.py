@@ -80,3 +80,23 @@ def plot_factor_coefficients(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def plot_pca_variance(
+    explained_variance_ratio: pd.Series,
+    output_path: str | Path,
+) -> None:
+    """Save a scree chart of principal-component explained variance."""
+    if explained_variance_ratio.empty:
+        raise ValueError("At least one explained-variance ratio is required.")
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    explained_variance_ratio.plot(kind="bar", ax=ax)
+    ax.set_title("Cross-asset PCA explained variance")
+    ax.set_ylabel("Share of total variance")
+    ax.set_xlabel("Principal component")
+    ax.grid(True, axis="y", alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
