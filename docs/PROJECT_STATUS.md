@@ -28,7 +28,7 @@
 - Full point-in-time SEC restatement histories or automatic matching of private companies to registrants.
 - Market impact, dynamic bid-ask spreads, financing, borrow, taxes, liquidity constraints, or realistic execution simulation.
 - A validated market-neutral pairs-trading strategy. The mean-reversion example is illustrative.
-- Formal statistical inference such as Newey-West standard errors, multiple-testing corrections, and robust event-study significance tests.
+- Formal event-study significance tests and multiple-testing corrections. OLS factor regressions do include Newey-West HAC standard errors and t-statistics.
 - Hidden Markov or machine-learning regime-switching models.
 
 ## Before presenting empirical conclusions
