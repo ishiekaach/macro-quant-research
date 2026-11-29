@@ -33,10 +33,6 @@ def build_monthly_macro_market_panel(
     if {"treasury_10y", "treasury_2y"}.issubset(monthly_macro.columns):
         curve = monthly_macro["treasury_10y"] - monthly_macro["treasury_2y"]
         factors["yield_curve_change_1m"] = curve.diff()
-    if "treasury_10y" in monthly_macro:
-        factors["treasury_10y_change_1m"] = monthly_macro["treasury_10y"].diff()
-    if "treasury_2y" in monthly_macro:
-        factors["treasury_2y_change_1m"] = monthly_macro["treasury_2y"].diff()
     if "fed_funds_rate" in monthly_macro:
         factors["fed_funds_change_1m"] = monthly_macro["fed_funds_rate"].diff()
     if "cpi" in monthly_macro:
