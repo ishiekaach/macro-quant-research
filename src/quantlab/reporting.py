@@ -78,6 +78,8 @@ def build_report(output_dir: Path) -> Path:
         ("Cross-asset momentum chronological holdout", "cross_asset_momentum_holdout.csv"),
         ("Monthly macro and asset correlations", "monthly_macro_asset_correlations.csv"),
         ("Monthly macro factor regression coefficients", "monthly_macro_factor_regressions.csv"),
+        ("Cross-asset PCA loadings", "asset_pca_loadings.csv"),
+        ("Cross-asset PCA explained variance", "asset_pca_explained_variance.csv"),
     ]
     for heading, filename in tables:
         sections.extend([f"## {heading}", ""])
