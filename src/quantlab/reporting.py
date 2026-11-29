@@ -76,6 +76,8 @@ def build_report(output_dir: Path) -> Path:
         ("Healthcare SEC annual facts", "healthcare_sec_annual_facts.csv"),
         ("SPY momentum chronological holdout", "spy_momentum_holdout.csv"),
         ("Cross-asset momentum chronological holdout", "cross_asset_momentum_holdout.csv"),
+        ("Monthly macro and asset correlations", "monthly_macro_asset_correlations.csv"),
+        ("Monthly macro factor regression coefficients", "monthly_macro_factor_regressions.csv"),
     ]
     for heading, filename in tables:
         sections.extend([f"## {heading}", ""])
