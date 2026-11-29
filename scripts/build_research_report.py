@@ -25,7 +25,16 @@ def csv_table(path: Path, *, index_col: int | None = 0) -> str | None:
     frame = pd.read_csv(path, index_col=index_col)
     if frame.empty:
         return "No observations were available."
-    return frame.to_markdown()
+    frame = frame.tail(12) if "macro_features" in path.name else frame.head(30)
+    frame = frame.astype(str).replace({"|": "\\\\|"}, regex=True)
+    headers = [str(column) for column in frame.columns]
+    rows = [[str(value) for value in row] for row in frame.to_numpy()]
+    lines = [
+        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join("---" for _ in headers) + " |",
+    ]
+    lines.extend("| " + " | ".join(row) + " |" for row in rows)
+    return "\\n".join(lines)
 
 
 def build_report(output_dir: Path) -> Path:
