@@ -1,4 +1,4 @@
-"""Assemble generated research outputs into a concise Markdown report."""
+"""Research-report assembly utilities."""
 
 from pathlib import Path
 
@@ -18,14 +18,19 @@ def read_key_value_summary(path: Path) -> dict[str, str]:
 
 
 def csv_table(path: Path, *, index_col: int | None = 0) -> str | None:
-    """Return a Markdown table for an existing CSV output."""
+    """Render a CSV as a Markdown table, preserving its first/index column."""
     if not path.exists():
         return None
     frame = pd.read_csv(path, index_col=index_col)
     if frame.empty:
         return "No observations were available."
+    if index_col is not None:
+        index_name = frame.index.name or "index"
+        frame.insert(0, index_name, frame.index.astype(str))
     frame = frame.tail(12) if "macro_features" in path.name else frame.head(30)
-    frame = frame.replace("|", r"\|", regex=False).astype(str)
+    frame = frame.astype(str).apply(
+        lambda column: column.str.replace("|", r"\|", regex=False)
+    )
     headers = [str(column) for column in frame.columns]
     rows = [[str(value) for value in row] for row in frame.to_numpy()]
     lines = [
@@ -97,5 +102,3 @@ def build_report(output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(sections), encoding="utf-8")
     return report_path
-
-
