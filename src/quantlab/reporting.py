@@ -56,6 +56,10 @@ def build_report(output_dir: Path) -> Path:
         ("SPY buy-and-hold benchmark", "spy_buy_hold_summary.txt"),
         ("Equal-weight cross-asset benchmark", "equal_weight_portfolio_summary.txt"),
         ("Cross-asset momentum portfolio", "cross_asset_momentum_summary.txt"),
+        (
+            "Volatility-targeted cross-asset momentum",
+            "volatility_targeted_momentum_summary.txt",
+        ),
     ]
     for heading, filename in summaries:
         values = read_key_value_summary(output_dir / filename)
@@ -76,6 +80,10 @@ def build_report(output_dir: Path) -> Path:
         ("Healthcare SEC annual facts", "healthcare_sec_annual_facts.csv"),
         ("SPY momentum chronological holdout", "spy_momentum_holdout.csv"),
         ("Cross-asset momentum chronological holdout", "cross_asset_momentum_holdout.csv"),
+        (
+            "Volatility-targeted momentum chronological holdout",
+            "volatility_targeted_momentum_holdout.csv",
+        ),
         ("Monthly macro and asset correlations", "monthly_macro_asset_correlations.csv"),
         ("Monthly macro factor regression coefficients", "monthly_macro_factor_regressions.csv"),
         ("Cross-asset PCA loadings", "asset_pca_loadings.csv"),
