@@ -26,7 +26,7 @@ def csv_table(path: Path, *, index_col: int | None = 0) -> str | None:
     if frame.empty:
         return "No observations were available."
     frame = frame.tail(12) if "macro_features" in path.name else frame.head(30)
-    frame = frame.astype(str).replace({"|": "\\\\|"}, regex=True)
+    frame = frame.replace("|", r"\|", regex=False).astype(str)
     headers = [str(column) for column in frame.columns]
     rows = [[str(value) for value in row] for row in frame.to_numpy()]
     lines = [
@@ -34,7 +34,7 @@ def csv_table(path: Path, *, index_col: int | None = 0) -> str | None:
         "| " + " | ".join("---" for _ in headers) + " |",
     ]
     lines.extend("| " + " | ".join(row) + " |" for row in rows)
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def build_report(output_dir: Path) -> Path:
@@ -55,7 +55,10 @@ def build_report(output_dir: Path) -> Path:
         values = read_key_value_summary(output_dir / filename)
         sections.extend([f"## {heading}", ""])
         if values:
-            sections.extend([f"- **{key.replace('_', ' ').title()}:** {value}" for key, value in values.items()])
+            sections.extend(
+                f"- **{key.replace('_', ' ').title()}:** {value}"
+                for key, value in values.items()
+            )
         else:
             sections.append("Run the market research pipeline to generate this section.")
         sections.append("")
