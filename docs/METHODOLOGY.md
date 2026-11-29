@@ -26,3 +26,10 @@ The baseline regime classifier combines two transparent dimensions. Trend is pos
 The four resulting labels are positive/high-volatility, positive/low-volatility, negative/high-volatility, and negative/low-volatility. These are descriptive market states, not formal business-cycle labels. They should not be called economic expansions or recessions without separate macroeconomic evidence.
 
 The classifier produces a state at each close. For strategy attribution, use the previous close's regime label for the next period's strategy return. This avoids assigning a return using information that only became available at that same period's close. Regime-specific performance can be unstable when sample sizes are small; report observation counts and avoid drawing strong conclusions from a small number of observations. The initial implementation is rule-based, not a hidden Markov model or machine-learning regime-switching model.
+
+
+## Cross-asset portfolio backtesting
+
+The cross-asset momentum strategy allocates equal weights across assets with positive trailing momentum and holds the remainder in cash. Target weights are calculated at the close and applied to the next observation. The portfolio engine measures one-way turnover as the sum of absolute changes in asset weights and applies a basis-point cost to that turnover. This is a simple long-only baseline; it does not include volatility targeting, leverage, shorting, borrow, financing, market impact, or instrument-specific liquidity constraints.
+
+The portfolio backtester permits an incomplete initial history (for example, an ETF with a later inception date) but rejects internal missing values after the first complete observation. This avoids silently treating a multi-day price gap as a one-day return.
