@@ -57,9 +57,7 @@ def build_macro_features(raw: pd.DataFrame) -> pd.DataFrame:
         features["yield_curve_10y_2y"] = raw["treasury_10y"] - raw["treasury_2y"]
     if "cpi" in raw.columns:
         features["cpi_yoy_pct"] = raw["cpi"].pct_change(12, fill_method=None) * 100.0
-    if {"fed_funds_rate", "cpi_yoy_pct"}.issubset(
-        set(raw.columns).union({"cpi_yoy_pct"})
-    ) and "fed_funds_rate" in raw.columns and "cpi" in raw.columns:
+    if {"fed_funds_rate", "cpi"}.issubset(raw.columns):
         inflation = raw["cpi"].pct_change(12, fill_method=None) * 100.0
         features["ex_post_real_policy_rate_proxy"] = raw["fed_funds_rate"] - inflation
     if "unemployment_rate" in raw.columns:
