@@ -1,0 +1,13 @@
+{
+  "description": "ETF proxies used in the starter cross-asset market research universe.",
+  "price_source": "yfinance",
+  "start_date": "2015-01-01",
+  "symbols": [
+    {"symbol": "SPY", "exposure": "US large-cap equities", "instrument": "ETF proxy"},
+    {"symbol": "QQQ", "exposure": "Nasdaq-100 equities", "instrument": "ETF proxy"},
+    {"symbol": "TLT", "exposure": "Long-duration US Treasuries", "instrument": "ETF proxy"},
+    {"symbol": "GLD", "exposure": "Gold", "instrument": "ETF proxy"},
+    {"symbol": "DBC", "exposure": "Broad commodities", "instrument": "ETF proxy"},
+    {"symbol": "UUP", "exposure": "US dollar", "instrument": "ETF proxy"}
+  ]
+}
