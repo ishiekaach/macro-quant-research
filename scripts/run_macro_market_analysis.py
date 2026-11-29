@@ -22,16 +22,35 @@ def main() -> None:
     macro = download_macro_series(FredClient(), start="2015-01-01")
     panel = build_monthly_macro_market_panel(prices, macro)
     panel.to_csv(output / "monthly_macro_market_panel.csv")
-    panel.corr(min_periods=24).to_csv(output / "monthly_macro_market_correlations.csv")
+    correlations = panel.corr(min_periods=24)
+    correlations.to_csv(output / "monthly_macro_asset_correlations.csv")
+    plot_correlation_matrix(
+        correlations, output / "monthly_macro_asset_correlations.png"
+    )
 
     factor_columns = [column for column in panel.columns if column not in tickers]
     summaries = []
     for ticker in tickers:
-        model = fit_factor_model(
-            panel[ticker],
-            panel[factor_columns],
-            min_observations=24,
-        )
+        try:
+            model = fit_factor_model(
+                panel[ticker],
+                panel[factor_columns],
+                min_observations=24,
+            )
+        except ValueError as error:
+            summaries.append(
+                {
+                    "asset": ticker,
+                    "factor": None,
+                    "coefficient": None,
+                    "r_squared": None,
+                    "observations": 0,
+                    "residual_volatility": None,
+                    "status": f"skipped: {error}",
+                }
+            )
+            continue
+
         for factor, coefficient in model.coefficients.items():
             summaries.append(
                 {
@@ -41,25 +60,18 @@ def main() -> None:
                     "r_squared": model.r_squared,
                     "observations": model.observations,
                     "residual_volatility": model.residual_volatility,
+                    "status": "estimated",
                 }
             )
+        plot_factor_coefficients(
+            model.coefficients,
+            output / f"macro_factor_coefficients_{ticker}.png",
+            title=f"{ticker} monthly macro factor coefficients",
+        )
+
     pd.DataFrame(summaries).to_csv(
         output / "monthly_macro_factor_regressions.csv", index=False
     )
-    for ticker in tickers:
-        asset_coefficients = pd.Series(
-            {
-                row["factor"]: row["coefficient"]
-                for row in summaries
-                if row["asset"] == ticker
-            }
-        )
-        if not asset_coefficients.empty:
-            plot_factor_coefficients(
-                asset_coefficients,
-                output / f"macro_factor_coefficients_{ticker}.png",
-                title=f"{ticker} monthly macro factor coefficients",
-            )
     print("Saved monthly macro/asset panel and descriptive OLS factor regressions.")
     print("These are contemporaneous associations, not predictive or causal estimates.")
 
