@@ -31,3 +31,52 @@ def plot_correlation_matrix(correlation: pd.DataFrame, output_path: str | Path) 
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def plot_regime_timeline(
+    prices: pd.Series,
+    regimes: pd.Series,
+    output_path: str | Path,
+) -> None:
+    """Save a price chart with observations grouped by detected market regime."""
+    data = pd.concat(
+        [prices.rename("price"), regimes.rename("regime")],
+        axis=1,
+        join="inner",
+    ).dropna()
+    if data.empty:
+        raise ValueError("Prices and regime labels have no overlapping observations.")
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(12, 5))
+    for regime, group in data.groupby("regime", sort=True):
+        ax.scatter(group.index, group["price"], label=str(regime), s=8)
+    ax.set_title("Market price by detected regime")
+    ax.set_ylabel("Adjusted price")
+    ax.set_xlabel("Date")
+    ax.legend(title="Regime")
+    ax.grid(True, alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_factor_coefficients(
+    coefficients: pd.Series,
+    output_path: str | Path,
+    *,
+    title: str = "Macro factor regression coefficients",
+) -> None:
+    """Save a horizontal bar chart of estimated factor coefficients."""
+    if coefficients.empty:
+        raise ValueError("At least one factor coefficient is required.")
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(9, max(4, len(coefficients) * 0.45)))
+    coefficients.sort_values().plot(kind="barh", ax=ax)
+    ax.set_title(title)
+    ax.set_xlabel("OLS coefficient")
+    ax.grid(True, axis="x", alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
