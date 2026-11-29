@@ -79,7 +79,7 @@ These are tradable ETF proxies, not spot FX, cash Treasury securities, or future
 | Method | Purpose | Current implementation |
 |---|---|---|
 | Return and risk analytics | Describe performance and risk | Simple/log returns, volatility, drawdown, Sharpe |
-| OLS factor model | Estimate historical sensitivities | OLS coefficients, R-squared, residual volatility |
+| OLS factor model | Estimate historical sensitivities | OLS coefficients, R-squared, residual volatility, Newey-West HAC standard errors and t-statistics |
 | Rolling beta | Track changing market sensitivity | Rolling covariance / variance |
 | Momentum | Test trend-following behavior | Long/flat trailing-return signal |
 | Mean reversion | Explore spread deviations | Illustrative z-score; not a validated pairs trade |
