@@ -14,6 +14,7 @@ The primary workstream is global markets and macro research. A secondary module 
 - Estimate OLS factor sensitivities, rolling beta, PCA cross-asset components, and market-model event studies.
 - Classify trend/volatility market regimes and estimate regime transition probabilities.
 - Backtest single-asset signals and multi-asset target weights with an execution lag and turnover costs.
+- Test volatility-targeted momentum using inverse-volatility allocations and a capped gross exposure.
 - Compare strategy performance across market regimes and chronological holdout periods; include buy-and-hold and equal-weight baselines.
 - Build macro features: 10y-2y yield spread, CPI inflation, unemployment changes, dollar returns, and VIX changes.
 - Import healthcare unicorn data and enrich verified SEC registrants with reported annual financial facts.
