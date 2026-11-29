@@ -1,6 +1,7 @@
 """Run multi-asset analytics, momentum backtests, and regime attribution."""
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from quantlab.analytics import calculate_returns, correlation_matrix
@@ -26,6 +27,17 @@ def main():
     universe = json.loads(Path("configs/market_universe.json").read_text(encoding="utf-8"))
     tickers = [item["symbol"] for item in universe["symbols"]]
     prices = download_prices(tickers, start=universe["start_date"])
+    market_metadata = {
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "provider": "yfinance",
+        "auto_adjusted": True,
+        "start_date": universe["start_date"],
+        "symbols": tickers,
+        "last_observation": prices.index.max().date().isoformat(),
+    }
+    (output / "market_data_metadata.json").write_text(
+        json.dumps(market_metadata, indent=2), encoding="utf-8"
+    )
     returns = calculate_returns(prices)
     plot_correlation_matrix(correlation_matrix(returns), output / "asset_correlations.png")
 
