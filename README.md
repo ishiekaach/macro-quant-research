@@ -37,6 +37,14 @@ The project loads these values from .env when the relevant data clients are init
 
 ## Run the research pipelines
 
+Run the full pipeline (requires FRED credentials; SEC enrichment is optional):
+
+python scripts/run_all_research.py
+
+Add --as-of-date 2020-06-30 to request a historical FRED/ALFRED vintage, or --skip-macro to run only market research and report generation. Add --healthcare-input data/raw/healthcare_unicorns.xlsx to include SEC enrichment.
+
+Individual commands:
+
 - Market and strategy research: python scripts/run_market_research.py
 - FRED macro data and latest-vintage feature construction: python scripts/run_macro_research.py
 - Monthly descriptive macro/asset regressions: python scripts/run_macro_market_analysis.py
@@ -87,7 +95,7 @@ Macro observation dates are not release dates. FRED series may be revised, and m
 
 The market-regime labels are descriptive price/volatility states, not economic expansions or recessions. Event-study results do not establish causality. Factor betas are historical estimates, not stable forecasts. Private-company valuations are sparse, irregular, and not comparable to daily traded market prices.
 
-See docs/METHODOLOGY.md, docs/DATA_SOURCES.md, and docs/RESEARCH_PLAN.md.
+See docs/METHODOLOGY.md, docs/DATA_SOURCES.md, docs/RESEARCH_PLAN.md, and docs/PROJECT_STATUS.md.
 
 ## Development
 
