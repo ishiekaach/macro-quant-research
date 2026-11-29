@@ -33,8 +33,8 @@ def download_macro_series(
     selected = series_map or DEFAULT_FRED_SERIES
     if not selected:
         raise ValueError("At least one FRED series must be selected.")
-    if len(set(selected)) != len(selected):
-        raise ValueError("FRED series aliases must be unique.")
+    if len(set(selected.values())) != len(selected):
+        raise ValueError("Duplicate FRED series IDs are not allowed in one panel.")
 
     columns = {
         alias: client.get_series(series_id, start=start, end=end)
@@ -78,6 +78,8 @@ def select_fred_series(
     """Select a validated subset of known FRED series aliases."""
     available = series_map or DEFAULT_FRED_SERIES
     requested = list(aliases)
+    if len(set(requested)) != len(requested):
+        raise ValueError("FRED series aliases must be unique.")
     unknown = sorted(set(requested).difference(available))
     if unknown:
         raise ValueError(f"Unknown macro series aliases: {unknown}")
