@@ -21,7 +21,9 @@ def test_regime_classifier_uses_only_prior_volatility_for_threshold():
     expected_threshold = (
         result["realized_volatility"].shift(1).expanding(min_periods=30).quantile(0.5)
     )
-    pd.testing.assert_series_equal(result["volatility_threshold"], expected_threshold)
+    pd.testing.assert_series_equal(
+        result["volatility_threshold"], expected_threshold.rename("volatility_threshold")
+    )
     assert result["regime"].notna().any()
     assert set(result["trend"].dropna().unique()).issubset({"positive", "negative"})
     assert set(result["volatility_state"].dropna().unique()).issubset(
