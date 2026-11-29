@@ -6,9 +6,12 @@ from quantlab.macro import build_macro_features, download_macro_series, select_f
 
 
 class FakeFredClient:
-    def get_series(self, series_id, start=None, end=None):
+    def get_series(
+        self, series_id, start=None, end=None, realtime_start=None, realtime_end=None
+    ):
         index = pd.date_range("2020-01-31", periods=15, freq="ME")
         values = np.arange(100.0, 115.0)
+        self.last_vintage = (realtime_start, realtime_end)
         return pd.Series(values, index=index, name=series_id)
 
 
@@ -68,3 +71,14 @@ def test_download_macro_series_rejects_duplicate_series_ids():
 def test_select_fred_series_rejects_duplicate_aliases():
     with pytest.raises(ValueError, match="unique"):
         select_fred_series(["cpi", "cpi"])
+
+
+def test_download_macro_series_can_request_historical_vintage():
+    client = FakeFredClient()
+    download_macro_series(
+        client,
+        start="2020-01-01",
+        as_of_date="2022-06-30",
+        series_map={"cpi": "CPIAUCSL"},
+    )
+    assert client.last_vintage == ("2022-06-30", "2022-06-30")
