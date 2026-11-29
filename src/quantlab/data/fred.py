@@ -15,8 +15,14 @@ class FredClient:
         self.session = session or requests.Session()
         self.timeout = timeout
 
-    def get_series(self, series_id: str, start: str | None = None,
-                   end: str | None = None) -> pd.Series:
+    def get_series(
+        self,
+        series_id: str,
+        start: str | None = None,
+        end: str | None = None,
+        realtime_start: str | None = None,
+        realtime_end: str | None = None,
+    ) -> pd.Series:
         """Return a series indexed by observation date; FRED missing markers stay NaN."""
         if not series_id.strip():
             raise ValueError("series_id must be non-empty.")
@@ -26,6 +32,10 @@ class FredClient:
                   "observation_start": start or "1776-07-04"}
         if end:
             params["observation_end"] = end
+        if realtime_start:
+            params["realtime_start"] = realtime_start
+        if realtime_end:
+            params["realtime_end"] = realtime_end
         if self.api_key:
             params["api_key"] = self.api_key
         response = self.session.get(self.base_url, params=params, timeout=self.timeout)
