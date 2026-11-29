@@ -45,3 +45,8 @@ The market runner compares SPY momentum with SPY buy-and-hold and compares cross
 ## Contemporaneous macro/market panel
 
 The monthly macro-market panel aligns ETF month-end returns with macro observations assigned to the same calendar month. It is useful for descriptive correlation and OLS sensitivity analysis, but it is not a predictive design: CPI, unemployment, and policy-rate observations are often published after their observation period. Same-month alignment therefore contains information-timing look-ahead if interpreted as a tradable signal. Use release-date-aware lags and point-in-time vintages before any predictive or strategy use. OLS coefficients describe conditional linear associations and are not causal effects.
+
+
+## Principal component analysis
+
+PCA is applied to complete monthly ETF return observations. The default standardizes each asset by its sample volatility, so the decomposition is based on the correlation matrix rather than allowing the highest-volatility asset to dominate. Loadings describe the linear combinations associated with each component, while explained-variance ratios summarize the share of sample variation captured. Component signs are arbitrary, and loadings can be unstable across samples; use rolling or out-of-sample checks before assigning economic meaning.
