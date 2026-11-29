@@ -41,11 +41,10 @@ def test_portfolio_backtest_rejects_excess_gross_exposure():
         run_portfolio_backtest(prices, weights)
 
 
-def test_portfolio_backtest_drops_incomplete_aligned_rows():
+def test_portfolio_backtest_rejects_internal_missing_prices():
     index = pd.date_range("2024-01-01", periods=3)
     prices = pd.DataFrame({"A": [100.0, np.nan, 102.0]}, index=index)
     weights = pd.DataFrame({"A": [1.0, 1.0, 1.0]}, index=index)
 
-    result = run_portfolio_backtest(prices, weights)
-
-    assert len(result.net_returns) == 2
+    with pytest.raises(ValueError, match="Missing values"):
+        run_portfolio_backtest(prices, weights)
