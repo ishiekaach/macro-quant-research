@@ -11,7 +11,7 @@ The primary workstream is global markets and macro research. A secondary module 
 - Download adjusted ETF price histories for a cross-asset proxy universe.
 - Retrieve FRED macroeconomic observations while preserving native observation dates.
 - Calculate returns, rolling volatility, correlations, drawdowns, and performance statistics.
-- Estimate OLS factor sensitivities, rolling beta, and market-model event studies.
+- Estimate OLS factor sensitivities, rolling beta, PCA cross-asset components, and market-model event studies.
 - Classify trend/volatility market regimes and estimate regime transition probabilities.
 - Backtest single-asset signals and multi-asset target weights with an execution lag and turnover costs.
 - Compare strategy performance across market regimes and chronological holdout periods; include buy-and-hold and equal-weight baselines.
