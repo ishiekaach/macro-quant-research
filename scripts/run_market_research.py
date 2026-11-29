@@ -1,5 +1,6 @@
 """Run multi-asset analytics, momentum backtests, and regime attribution."""
 
+import json
 from pathlib import Path
 
 from quantlab.analytics import calculate_returns, correlation_matrix
@@ -21,7 +22,9 @@ def main():
     """Download example data and save reproducible research outputs."""
     output = Path("reports/generated")
     output.mkdir(parents=True, exist_ok=True)
-    prices = download_prices(["SPY", "QQQ", "TLT", "GLD", "DBC", "UUP"], "2015-01-01")
+    universe = json.loads(Path("configs/market_universe.json").read_text(encoding="utf-8"))
+    tickers = [item["symbol"] for item in universe["symbols"]]
+    prices = download_prices(tickers, start=universe["start_date"])
     returns = calculate_returns(prices)
     plot_correlation_matrix(correlation_matrix(returns), output / "asset_correlations.png")
 
@@ -31,6 +34,14 @@ def main():
     summary = performance_summary(result.net_returns)
     (output / "spy_momentum_summary.txt").write_text(
         "\n".join(f"{key}: {value:.6f}" for key, value in summary.items()),
+        encoding="utf-8",
+    )
+
+    benchmark_signal = prices["SPY"].notna().astype(float)
+    buy_hold = run_backtest(prices["SPY"], benchmark_signal, transaction_cost_bps=0.0)
+    buy_hold_summary = performance_summary(buy_hold.net_returns)
+    (output / "spy_buy_hold_summary.txt").write_text(
+        "\n".join(f"{key}: {value:.6f}" for key, value in buy_hold_summary.items()),
         encoding="utf-8",
     )
 
@@ -53,6 +64,8 @@ def main():
 
     print("Overall momentum performance:")
     print(summary)
+    print("\nSPY buy-and-hold benchmark:")
+    print(buy_hold_summary)
     print("\nMomentum performance by market regime:")
     print(regime_summary)
     print("\nRegime transition probabilities:")
