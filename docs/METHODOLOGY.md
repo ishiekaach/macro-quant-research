@@ -33,3 +33,10 @@ The classifier produces a state at each close. For strategy attribution, use the
 The cross-asset momentum strategy allocates equal weights across assets with positive trailing momentum and holds the remainder in cash. Target weights are calculated at the close and applied to the next observation. The portfolio engine measures one-way turnover as the sum of absolute changes in asset weights and applies a basis-point cost to that turnover. This is a simple long-only baseline; it does not include volatility targeting, leverage, shorting, borrow, financing, market impact, or instrument-specific liquidity constraints.
 
 The portfolio backtester permits an incomplete initial history (for example, an ETF with a later inception date) but rejects internal missing values after the first complete observation. This avoids silently treating a multi-day price gap as a one-day return.
+
+
+## Chronological holdout evaluation
+
+The evaluation helper partitions an already generated return series into an earlier in-sample segment and a later out-of-sample segment without shuffling. It does not train or optimize strategy parameters. Use the later period only after selecting strategy rules using the earlier period, and avoid repeated parameter changes based on holdout results. The starter split is a diagnostic holdout, not a full nested walk-forward optimization procedure.
+
+The market runner compares SPY momentum with SPY buy-and-hold and compares cross-asset momentum with an equal-weight portfolio. Baselines are essential: a strategy should not be presented as successful merely because it made money if a simpler benchmark did better for comparable risk.
