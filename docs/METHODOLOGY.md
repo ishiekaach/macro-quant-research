@@ -50,3 +50,8 @@ The monthly macro-market panel aligns ETF month-end returns with macro observati
 ## Principal component analysis
 
 PCA is applied to complete monthly ETF return observations. The default standardizes each asset by its sample volatility, so the decomposition is based on the correlation matrix rather than allowing the highest-volatility asset to dominate. Loadings describe the linear combinations associated with each component, while explained-variance ratios summarize the share of sample variation captured. Component signs are arbitrary, and loadings can be unstable across samples; use rolling or out-of-sample checks before assigning economic meaning.
+
+
+## Volatility-targeted momentum
+
+The volatility-targeted strategy first selects assets with positive trailing momentum, assigns inverse-volatility weights using a trailing covariance window, and scales the portfolio toward a target annualized volatility subject to a maximum gross-exposure cap. The signal and covariance use data through the current close; the backtester applies weights from the next observation. This is a simple risk-control overlay, not a guarantee of realized volatility: covariance estimates change, gaps and jumps occur, and transaction costs and liquidity can differ materially from the model.
