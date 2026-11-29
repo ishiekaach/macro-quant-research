@@ -85,3 +85,33 @@ def test_normalize_cik_validates_and_pads():
 def test_sec_client_requires_identifying_user_agent():
     with pytest.raises(ValueError, match="SEC_USER_AGENT"):
         SecCompanyFactsClient(user_agent="")
+
+
+class FakeSecResponse:
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return {"facts": {"us-gaap": {}}}
+
+
+class FakeSecSession:
+    def __init__(self):
+        self.request = None
+
+    def get(self, url, **kwargs):
+        self.request = (url, kwargs)
+        return FakeSecResponse()
+
+
+def test_sec_client_sends_user_agent_and_normalized_cik():
+    session = FakeSecSession()
+    client = SecCompanyFactsClient(
+        user_agent="ResearchLab test@example.com",
+        session=session,
+    )
+    payload = client.get_company_facts("1234")
+
+    assert "facts" in payload
+    assert session.request[0].endswith("/CIK0000001234.json")
+    assert session.request[1]["headers"]["User-Agent"] == "ResearchLab test@example.com"
