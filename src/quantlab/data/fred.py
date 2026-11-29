@@ -2,6 +2,7 @@
 import os
 import pandas as pd
 import requests
+from dotenv import load_dotenv
 
 
 class FredClient:
@@ -9,6 +10,7 @@ class FredClient:
     base_url = "https://api.stlouisfed.org/fred/series/observations"
 
     def __init__(self, api_key=None, session=None, timeout: float = 20.0):
+        load_dotenv()
         self.api_key = api_key or os.getenv("FRED_API_KEY")
         self.session = session or requests.Session()
         self.timeout = timeout
