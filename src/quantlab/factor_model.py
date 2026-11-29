@@ -8,13 +8,41 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class FactorModelResult:
-    """Summary of an ordinary least-squares factor regression."""
+    """Summary of an OLS factor regression with Newey-West HAC inference."""
 
     coefficients: pd.Series
     intercept: float
     r_squared: float
     residual_volatility: float
     observations: int
+    standard_errors: pd.Series
+    t_statistics: pd.Series
+    intercept_standard_error: float
+    intercept_t_statistic: float
+    hac_lags: int
+
+
+def _newey_west_covariance(
+    design: np.ndarray,
+    residuals: np.ndarray,
+    *,
+    lags: int,
+) -> np.ndarray:
+    """Compute a Bartlett-kernel Newey-West sandwich covariance matrix."""
+    observations, parameters = design.shape
+    scores = design * residuals[:, None]
+    meat = scores.T @ scores
+
+    for lag in range(1, lags + 1):
+        weight = 1.0 - lag / (lags + 1.0)
+        autocovariance = scores[lag:].T @ scores[:-lag]
+        meat += weight * (autocovariance + autocovariance.T)
+
+    bread = np.linalg.pinv(design.T @ design)
+    covariance = bread @ meat @ bread
+    if observations > parameters:
+        covariance *= observations / (observations - parameters)
+    return covariance
 
 
 def fit_factor_model(
@@ -22,12 +50,14 @@ def fit_factor_model(
     factor_returns: pd.DataFrame,
     *,
     min_observations: int = 30,
+    hac_lags: int | None = None,
 ) -> FactorModelResult:
-    """Fit asset returns against one or more factor-return series using OLS.
+    """Fit OLS and estimate Newey-West HAC standard errors for factor betas.
 
     Inputs must be periodic returns on matching or alignable date indexes.
-    The intercept is the estimated periodic alpha. Coefficients are factor
-    sensitivities (betas). This function does not establish causality.
+    The intercept is estimated periodic alpha. HAC inference adjusts the
+    covariance estimate for heteroskedasticity and serial correlation up to
+    the selected lag length. Coefficients remain descriptive, not causal.
     """
     if factor_returns.empty or factor_returns.shape[1] == 0:
         raise ValueError("At least one factor series is required.")
@@ -64,12 +94,48 @@ def fit_factor_model(
         else float(np.std(residuals, ddof=design.shape[1]))
     )
 
+    selected_lags = (
+        max(0, int(4 * (len(data) / 100.0) ** (2.0 / 9.0)))
+        if hac_lags is None
+        else hac_lags
+    )
+    if selected_lags < 0 or selected_lags >= len(data):
+        raise ValueError("hac_lags must be between 0 and observations - 1.")
+
+    covariance = _newey_west_covariance(
+        design,
+        residuals,
+        lags=selected_lags,
+    )
+    standard_error_values = np.sqrt(np.maximum(np.diag(covariance), 0.0))
+    t_values = np.divide(
+        estimates,
+        standard_error_values,
+        out=np.full_like(estimates, np.nan),
+        where=standard_error_values > 0,
+    )
+    standard_errors = pd.Series(
+        standard_error_values[1:],
+        index=factor_returns.columns,
+        dtype=float,
+    )
+    t_statistics = pd.Series(
+        t_values[1:],
+        index=factor_returns.columns,
+        dtype=float,
+    )
+
     return FactorModelResult(
         coefficients=pd.Series(estimates[1:], index=factor_returns.columns, dtype=float),
         intercept=float(estimates[0]),
         r_squared=r_squared,
         residual_volatility=residual_volatility,
         observations=len(data),
+        standard_errors=standard_errors,
+        t_statistics=t_statistics,
+        intercept_standard_error=float(standard_error_values[0]),
+        intercept_t_statistic=float(t_values[0]),
+        hac_lags=selected_lags,
     )
 
 
