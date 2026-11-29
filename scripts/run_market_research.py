@@ -55,7 +55,7 @@ def main():
     print(summary)
     print("\nMomentum performance by market regime:")
     print(regime_summary)
-    print("\\nRegime transition probabilities:")
+    print("\nRegime transition probabilities:")
     print(transition_matrix)
 
     portfolio_weights = cross_asset_momentum_weights(
@@ -72,10 +72,10 @@ def main():
     )
     portfolio_summary = performance_summary(portfolio_result.net_returns)
     (output / "cross_asset_momentum_summary.txt").write_text(
-        "\\n".join(f"{key}: {value:.6f}" for key, value in portfolio_summary.items()),
+        "\n".join(f"{key}: {value:.6f}" for key, value in portfolio_summary.items()),
         encoding="utf-8",
     )
-    print("\\nCross-asset momentum performance:")
+    print("\nCross-asset momentum performance:")
     print(portfolio_summary)
 
 
