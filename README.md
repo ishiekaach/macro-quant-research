@@ -38,6 +38,7 @@ The project loads these values from .env when the relevant data clients are init
 
 - Market and strategy research: python scripts/run_market_research.py
 - FRED macro data and latest-vintage feature construction: python scripts/run_macro_research.py
+- Monthly descriptive macro/asset regressions: python scripts/run_macro_market_analysis.py
 - Historical FRED/ALFRED vintage as of a chosen date: python scripts/run_macro_research.py --as-of-date 2020-06-30
 - Build the consolidated Markdown research report: python scripts/build_research_report.py
 
