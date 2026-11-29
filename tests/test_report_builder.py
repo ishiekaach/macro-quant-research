@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.build_research_report import build_report, csv_table, read_key_value_summary
+from quantlab.reporting import build_report, csv_table, read_key_value_summary
 
 
 def test_read_key_value_summary(tmp_path: Path):
