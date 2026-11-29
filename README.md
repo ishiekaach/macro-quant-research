@@ -37,7 +37,8 @@ The project loads these values from .env when the relevant data clients are init
 ## Run the research pipelines
 
 - Market and strategy research: python scripts/run_market_research.py
-- FRED macro data and feature construction: python scripts/run_macro_research.py
+- FRED macro data and latest-vintage feature construction: python scripts/run_macro_research.py
+- Historical FRED/ALFRED vintage as of a chosen date: python scripts/run_macro_research.py --as-of-date 2020-06-30
 - Build the consolidated Markdown research report: python scripts/build_research_report.py
 
 Outputs are written to reports/generated/. The macro script preserves native frequencies and observation dates; it does not create a release-date-safe daily trading panel.
