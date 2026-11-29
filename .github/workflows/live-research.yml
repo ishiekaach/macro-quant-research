@@ -15,6 +15,8 @@ on:
   push:
     paths:
       - ".github/workflows/live-research.yml"
+      - "scripts/run_market_research.py"
+      - "src/quantlab/**"
 
 permissions:
   contents: read
