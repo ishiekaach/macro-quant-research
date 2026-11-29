@@ -54,3 +54,17 @@ def test_macro_features_do_not_create_features_for_missing_columns():
 def test_select_fred_series_rejects_unknown_alias():
     with pytest.raises(ValueError, match="Unknown"):
         select_fred_series(["not_a_real_series"])
+
+
+def test_download_macro_series_rejects_duplicate_series_ids():
+    with pytest.raises(ValueError, match="Duplicate"):
+        download_macro_series(
+            FakeFredClient(),
+            start="2020-01-01",
+            series_map={"cpi": "CPIAUCSL", "inflation": "CPIAUCSL"},
+        )
+
+
+def test_select_fred_series_rejects_duplicate_aliases():
+    with pytest.raises(ValueError, match="unique"):
+        select_fred_series(["cpi", "cpi"])
