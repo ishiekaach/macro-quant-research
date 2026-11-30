@@ -46,7 +46,7 @@ jobs:
         run: python scripts/run_market_research.py
 
       - name: Run optional FRED macro research
-        if: ${{ inputs.include_macro }}
+        if: ${{ inputs.include_macro || env.FRED_API_KEY != '' }}
         shell: bash
         run: |
           if [ -z "$FRED_API_KEY" ]; then
