@@ -52,30 +52,43 @@ def download_macro_series(
 
 
 def build_macro_features(raw: pd.DataFrame) -> pd.DataFrame:
-    """Build interpretable rates, inflation, labor, dollar, and volatility features.
+    """Build features using each series' own observation frequency.
 
-    CPI year-over-year inflation uses 12 monthly observations. The real policy
-    rate is a simple ex-post proxy (nominal fed funds minus CPI inflation),
-    not a market-implied real yield. The 10y-2y spread uses matched dates only.
-    No mixed-frequency forward filling or release-date assumptions are made.
+    Monthly CPI, unemployment, and policy-rate transformations are calculated
+    over non-missing monthly observations, not rows in the union of daily and
+    monthly timestamps. Daily market series use their own observed trading
+    observations. Results retain their original observation dates and are not
+    forward-filled. Observation dates are not release timestamps.
     """
     features = pd.DataFrame(index=raw.index)
 
     if {"treasury_10y", "treasury_2y"}.issubset(raw.columns):
         features["yield_curve_10y_2y"] = raw["treasury_10y"] - raw["treasury_2y"]
+
+    inflation = None
     if "cpi" in raw.columns:
-        features["cpi_yoy_pct"] = raw["cpi"].pct_change(12, fill_method=None) * 100.0
-    if {"fed_funds_rate", "cpi"}.issubset(raw.columns):
-        inflation = raw["cpi"].pct_change(12, fill_method=None) * 100.0
-        features["ex_post_real_policy_rate_proxy"] = raw["fed_funds_rate"] - inflation
+        cpi = raw["cpi"].dropna()
+        inflation = cpi.pct_change(12, fill_method=None) * 100.0
+        features["cpi_yoy_pct"] = inflation.reindex(raw.index)
+
+    if {"fed_funds_rate", "cpi"}.issubset(raw.columns) and inflation is not None:
+        policy_rate = raw["fed_funds_rate"].dropna()
+        real_policy = policy_rate.sub(inflation, fill_value=None)
+        features["ex_post_real_policy_rate_proxy"] = real_policy.reindex(raw.index)
+
     if "unemployment_rate" in raw.columns:
-        features["unemployment_change_3m"] = raw["unemployment_rate"].diff(3)
+        unemployment = raw["unemployment_rate"].dropna()
+        features["unemployment_change_3m"] = unemployment.diff(3).reindex(raw.index)
+
     if "trade_weighted_usd" in raw.columns:
-        features["usd_return_1m_pct"] = raw["trade_weighted_usd"].pct_change(
-            21, fill_method=None
-        ) * 100.0
+        dollar = raw["trade_weighted_usd"].dropna()
+        dollar_return = dollar.pct_change(21, fill_method=None) * 100.0
+        features["usd_return_1m_pct"] = dollar_return.reindex(raw.index)
+
     if "vix" in raw.columns:
-        features["vix_change_1m"] = raw["vix"].diff(21)
+        vix = raw["vix"].dropna()
+        features["vix_change_1m"] = vix.diff(21).reindex(raw.index)
+
     return features
 
 
