@@ -82,3 +82,25 @@ def test_download_macro_series_can_request_historical_vintage():
         series_map={"cpi": "CPIAUCSL"},
     )
     assert client.last_vintage == ("2022-06-30", "2022-06-30")
+
+
+def test_macro_features_calculate_monthly_transforms_on_native_observations():
+    monthly_index = pd.date_range("2020-01-01", periods=30, freq="MS")
+    daily_index = pd.date_range("2020-01-01", periods=900, freq="D")
+    raw = pd.DataFrame(index=daily_index)
+    raw["cpi"] = np.nan
+    raw["fed_funds_rate"] = np.nan
+    raw["unemployment_rate"] = np.nan
+    raw.loc[monthly_index, "cpi"] = np.arange(100.0, 130.0)
+    raw.loc[monthly_index, "fed_funds_rate"] = 5.0
+    raw.loc[monthly_index, "unemployment_rate"] = np.arange(4.0, 7.0, 0.1)
+
+    result = build_macro_features(raw)
+
+    assert result.loc[monthly_index[12], "cpi_yoy_pct"] == pytest.approx(12.0)
+    assert result.loc[monthly_index[12], "ex_post_real_policy_rate_proxy"] == pytest.approx(
+        5.0 - ((112.0 / 100.0 - 1.0) * 100.0)
+    )
+    assert result.loc[monthly_index[3], "unemployment_change_3m"] == pytest.approx(0.3)
+    assert result["cpi_yoy_pct"].notna().sum() == 18
+    assert result["unemployment_change_3m"].notna().sum() == 27
